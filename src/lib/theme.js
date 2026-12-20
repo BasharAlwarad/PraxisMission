@@ -20,6 +20,14 @@ export const ICONS = {
   store: Store,
 }
 
+// Mischt die Antwortmöglichkeiten einer Frage und passt den Index der richtigen Antwort an.
+// Richtig/Falsch-Fragen behalten ihre feste Reihenfolge.
+export function shuffleOptions(q) {
+  if (!Array.isArray(q.options) || q.type === 'tf' || typeof q.answer !== 'number') return q
+  const order = shuffle(q.options.map((_, i) => i))
+  return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) }
+}
+
 export function shuffle(arr) {
   const a = [...arr]
   for (let i = a.length - 1; i > 0; i--) {

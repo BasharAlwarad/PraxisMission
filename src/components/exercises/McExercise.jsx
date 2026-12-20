@@ -2,16 +2,19 @@ import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import QuestionCard from '../QuestionCard.jsx'
 import { ProgressBar } from '../ui.jsx'
+import { shuffleOptions } from '../../lib/theme.js'
 
 export default function McExercise({ exercise, onDone }) {
   const [idx, setIdx] = useState(0)
   const [picked, setPicked] = useState(null)
   const [correctCount, setCorrectCount] = useState(0)
+  // Eigene Optionen werden gemischt; die feste Liste der 9 Eigenschaften (Level 7) bleibt in Lernreihenfolge
+  const [questions] = useState(() => exercise.questions.map(shuffleOptions))
 
-  const q = exercise.questions[idx]
+  const q = questions[idx]
   const options = q.options || exercise.optionsAll
   const correct = typeof q.answer === 'number' ? q.answer : options.indexOf(q.answer)
-  const last = idx === exercise.questions.length - 1
+  const last = idx === questions.length - 1
 
   const pick = (i) => {
     setPicked(i)
@@ -19,7 +22,7 @@ export default function McExercise({ exercise, onDone }) {
   }
 
   const next = () => {
-    if (last) return onDone(correctCount, exercise.questions.length)
+    if (last) return onDone(correctCount, questions.length)
     setIdx(idx + 1)
     setPicked(null)
   }
@@ -28,9 +31,9 @@ export default function McExercise({ exercise, onDone }) {
     <div>
       <div className="mb-4 flex items-center gap-3 text-sm font-semibold text-brand">
         <span className="shrink-0">
-          Frage {idx + 1} / {exercise.questions.length}
+          Frage {idx + 1} / {questions.length}
         </span>
-        <ProgressBar value={idx + (picked != null ? 1 : 0)} max={exercise.questions.length} />
+        <ProgressBar value={idx + (picked != null ? 1 : 0)} max={questions.length} />
       </div>
       <QuestionCard
         key={idx}

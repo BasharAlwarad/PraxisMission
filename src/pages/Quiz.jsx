@@ -6,6 +6,7 @@ import QuestionCard from '../components/QuestionCard.jsx'
 import { Confetti, PageTitle, ProgressBar } from '../components/ui.jsx'
 import { useProgress } from '../lib/progress.jsx'
 import { href } from '../lib/router.js'
+import { shuffleOptions } from '../lib/theme.js'
 
 const TYPE_LABELS = { mc: 'Multiple Choice', tf: 'Richtig oder falsch?', gap: 'Lückentext', match: 'Zuordnung', case: 'Fallbeispiel' }
 
@@ -14,8 +15,11 @@ export default function Quiz() {
   const [phase, setPhase] = useState('intro') // intro | running | result
   const [idx, setIdx] = useState(0)
   const [answers, setAnswers] = useState([])
+  // Antwortreihenfolge wird bei jedem Versuch neu gemischt
+  const [quiz, setQuiz] = useState(QUIZ)
 
   const start = () => {
+    setQuiz(QUIZ.map(shuffleOptions))
     setAnswers([])
     setIdx(0)
     setPhase('running')
@@ -26,10 +30,10 @@ export default function Quiz() {
     return (
       <div className="mx-auto max-w-2xl">
         <PageTitle eyebrow="Separater Bereich" title="Das Abschlussquiz">
-          {QUIZ.length} Fragen aus allen acht Leveln – so wie in den Mini-Tests aus dem Unterricht.
+          {quiz.length} Fragen aus allen acht Leveln – so wie in den Mini-Tests aus dem Unterricht.
         </PageTitle>
         <div className="card p-6">
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {Object.values(TYPE_LABELS).map((t) => (
               <li key={t} className="flex items-center gap-2 font-semibold">
                 <CheckCircle2 className="h-5 w-5 text-brand" /> {t}
@@ -37,7 +41,7 @@ export default function Quiz() {
             ))}
           </ul>
           <p className="mt-4 rounded-2xl bg-p-gelb/60 p-4">
-            Bestanden ab <b>{PASS_PERCENT} %</b> ({Math.ceil((QUIZ.length * PASS_PERCENT) / 100)} von {QUIZ.length} Fragen). Nach jeder Antwort siehst du eine Erklärung.
+            Bestanden ab <b>{PASS_PERCENT} %</b> ({Math.ceil((quiz.length * PASS_PERCENT) / 100)} von {quiz.length} Fragen). Nach jeder Antwort siehst du eine Erklärung.
             {p.quiz.best != null && (
               <>
                 {' '}
@@ -59,10 +63,10 @@ export default function Quiz() {
   }
 
   if (phase === 'result') {
-    const correct = answers.filter((a, i) => a === QUIZ[i].answer).length
-    const percent = Math.round((correct / QUIZ.length) * 100)
+    const correct = answers.filter((a, i) => a === quiz[i].answer).length
+    const percent = Math.round((correct / quiz.length) * 100)
     const passed = percent >= PASS_PERCENT
-    const wrong = QUIZ.map((q, i) => ({ q, picked: answers[i] })).filter((x) => x.picked !== x.q.answer)
+    const wrong = quiz.map((q, i) => ({ q, picked: answers[i] })).filter((x) => x.picked !== x.q.answer)
     const repeatLevels = [...new Set(wrong.map((w) => w.q.level))].sort()
 
     return (
@@ -72,7 +76,7 @@ export default function Quiz() {
           <p className="text-xs font-bold tracking-widest text-brand uppercase">Dein Ergebnis</p>
           <p className="mt-2 font-logo text-6xl font-semibold text-brand-dark">{percent} %</p>
           <p className="mt-1 text-lg">
-            {correct} von {QUIZ.length} Fragen richtig
+            {correct} von {quiz.length} Fragen richtig
           </p>
           <p className="mt-3 font-head text-xl font-bold">{passed ? 'Bestanden! Die Praxis kann eröffnen! 🎉' : `Noch nicht bestanden – du brauchst ${PASS_PERCENT} %.`}</p>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
@@ -111,7 +115,7 @@ export default function Quiz() {
         <section className="mt-6">
           <h2 className="mb-3 text-xl font-bold">Alle Antworten</h2>
           <ol className="flex flex-col gap-2">
-            {QUIZ.map((q, i) => {
+            {quiz.map((q, i) => {
               const ok = answers[i] === q.answer
               return (
                 <li key={i} className="paper flex gap-3">
@@ -138,9 +142,9 @@ export default function Quiz() {
   }
 
   // running
-  const q = QUIZ[idx]
+  const q = quiz[idx]
   const picked = answers[idx] ?? null
-  const last = idx === QUIZ.length - 1
+  const last = idx === quiz.length - 1
 
   const pick = (i) => {
     const a = [...answers]
@@ -154,9 +158,9 @@ export default function Quiz() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
-    const correct = answers.filter((a, i) => a === QUIZ[i].answer).length
-    const percent = Math.round((correct / QUIZ.length) * 100)
-    const wrongLevels = [...new Set(QUIZ.filter((qq, i) => answers[i] !== qq.answer).map((qq) => qq.level))]
+    const correct = answers.filter((a, i) => a === quiz[i].answer).length
+    const percent = Math.round((correct / quiz.length) * 100)
+    const wrongLevels = [...new Set(quiz.filter((qq, i) => answers[i] !== qq.answer).map((qq) => qq.level))]
     p.saveQuiz(percent, wrongLevels)
     setPhase('result')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -166,9 +170,9 @@ export default function Quiz() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-4 flex items-center gap-3 text-sm font-semibold text-brand">
         <span className="shrink-0">
-          Frage {idx + 1} / {QUIZ.length}
+          Frage {idx + 1} / {quiz.length}
         </span>
-        <ProgressBar value={idx + (picked != null ? 1 : 0)} max={QUIZ.length} />
+        <ProgressBar value={idx + (picked != null ? 1 : 0)} max={quiz.length} />
       </div>
       <div className="card p-5 sm:p-7">
         <QuestionCard

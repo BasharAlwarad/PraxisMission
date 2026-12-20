@@ -22,7 +22,7 @@ export default function Certificate() {
           {ready ? 'Glückwunsch! Trage deinen Namen ein und drucke dein Zertifikat aus.' : 'Das Zertifikat wird freigeschaltet, sobald du alle Voraussetzungen erfüllt hast.'}
         </PageTitle>
 
-        <div className="mb-6 grid gap-4 md:grid-cols-2">
+        <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="card p-5">
             <h2 className="font-bold">Voraussetzungen</h2>
             <ul className="mt-2 flex flex-col gap-2">

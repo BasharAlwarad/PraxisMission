@@ -18,7 +18,7 @@ export default function LevelsPage() {
         Jedes Level schaltet das nächste frei. Mit jedem Level wächst eure Praxis.
       </PageTitle>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {STAGES.map((stage) => (
           <section key={stage.title}>
             <h2 className="mb-3 font-hand text-2xl text-brand">

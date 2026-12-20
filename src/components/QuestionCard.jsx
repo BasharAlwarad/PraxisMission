@@ -15,7 +15,7 @@ export default function QuestionCard({ typeLabel, caseText, question, options, c
       )}
       <p className="font-head text-lg font-semibold">{question}</p>
 
-      <div className={`mt-4 grid gap-2 ${compact ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
+      <div className={`mt-4 grid grid-cols-1 gap-2 ${compact ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
         {options.map((opt, i) => {
           const isCorrect = i === correct
           const isPicked = i === picked

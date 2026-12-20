@@ -26,7 +26,7 @@ export default function Achievements() {
     <div>
       <PageTitle eyebrow="Fortschritt" title="Deine Erfolge" />
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr]">
         <section className="card p-4 sm:p-6">
           <PracticeBuilding completed={p.completedCount} opened={p.certificateReady} className="h-auto w-full" />
           <div className="mt-4 grid grid-cols-3 gap-2 text-center">
@@ -78,7 +78,7 @@ export default function Achievements() {
         </ul>
       </section>
 
-      <section className="mt-6 grid gap-4 sm:grid-cols-2">
+      <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="card p-5">
           <div className="flex items-start gap-3">
             <GraduationCap className="mt-0.5 h-6 w-6 shrink-0 text-brand" />

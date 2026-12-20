@@ -17,7 +17,7 @@ export function Logo({ subtitle = true }) {
       <LogoMark />
       <span className="leading-tight">
         <span className="block font-logo text-xl font-semibold text-brand-dark">PraxisMission</span>
-        {subtitle && <span className="hidden text-xs text-brand sm:block">Dein Weg zur eigenen Physiotherapiepraxis</span>}
+        {subtitle && <span className="hidden text-xs text-brand sm:block md:hidden lg:block">Dein Weg zur eigenen Physiotherapiepraxis</span>}
       </span>
     </span>
   )

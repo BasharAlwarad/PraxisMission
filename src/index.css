@@ -31,11 +31,15 @@
 }
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; }
+  html { -webkit-tap-highlight-color: transparent; --header-h: 61px; /* wird in Layout.jsx gemessen */ }
   body {
     @apply bg-creme font-body text-brand-dark antialiased;
   }
   h1, h2, h3, h4 { @apply font-head; }
+  /* Lange deutsche Wörter (z. B. „Kapazitätselastizität“) auf kleinen Bildschirmen trennen */
+  @media (max-width: 639px) {
+    main { hyphens: auto; overflow-wrap: break-word; }
+  }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }

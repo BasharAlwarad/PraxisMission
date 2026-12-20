@@ -18,7 +18,7 @@ export default function AssignExercise({ exercise, onDone }) {
 
   return (
     <div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {items.map((item) => {
           const cats = item.categories || exercise.categories
           const chosen = answers[item.text]

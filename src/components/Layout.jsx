@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { BookOpen, ClipboardCheck, Home, Layers, Trophy } from 'lucide-react'
 import { Logo } from './Brand.jsx'
 import { href } from '../lib/router.js'
@@ -12,9 +13,21 @@ const NAV = [
 
 export default function Layout({ section, children }) {
   const active = (key) => (section || '') === key || (key === 'erfolge' && section === 'zertifikat')
+  const headerRef = useRef(null)
+
+  // Header-Höhe als CSS-Variable, damit Sticky-Leisten (Tabs, Suche) immer direkt darunter sitzen
+  useLayoutEffect(() => {
+    const el = headerRef.current
+    const update = () => document.documentElement.style.setProperty('--header-h', `${el.offsetHeight}px`)
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   return (
     <div className="min-h-dvh">
-      <header className="no-print sticky top-0 z-30 border-b border-brand/10 bg-creme/90 backdrop-blur">
+      <header ref={headerRef} className="no-print sticky top-0 z-30 border-b border-brand/10 bg-creme/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a href={href('/')} aria-label="PraxisMission – Startseite">
             <Logo />

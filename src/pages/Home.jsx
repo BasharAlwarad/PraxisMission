@@ -19,7 +19,7 @@ export default function Home() {
   ]
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-start">
       <section className="card overflow-hidden">
         <div className="bg-linear-to-br from-p-lila via-white to-p-rosa/40 p-4 sm:p-6">
           <PracticeBuilding completed={p.completedCount} opened={p.certificateReady} className="mx-auto h-auto w-full max-w-md" />

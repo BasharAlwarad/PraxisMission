@@ -68,7 +68,7 @@ export default function BudgetExercise({ exercise, onDone }) {
         <div className={`h-full rounded-full transition-all ${over ? 'bg-[#c4416f]' : 'bg-brand'}`} style={{ width: `${Math.min(100, (spent / budget) * 100)}%` }} />
       </div>
 
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+      <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {items.map((it) => {
           const on = selected.has(it.id)
           return (

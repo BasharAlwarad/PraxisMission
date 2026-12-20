@@ -36,7 +36,7 @@ export default function Glossary() {
         {TERMS.length} Begriffe aus allen acht Leveln – mit Erklärung, Beispiel und Vorlesefunktion.
       </PageTitle>
 
-      <div className="sticky top-[60px] z-20 -mx-4 bg-creme/90 px-4 py-2 backdrop-blur sm:top-[68px] sm:mx-0 sm:px-0">
+      <div className="sticky top-(--header-h) z-20 -mx-4 bg-creme/90 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0">
         <label className="relative block">
           <span className="sr-only">Fachbegriff suchen</span>
           <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-brand" />
@@ -76,7 +76,7 @@ export default function Glossary() {
         {groups.map(([letter, terms]) => (
           <section key={letter} aria-label={`Buchstabe ${letter}`}>
             <h2 className="mb-2 font-logo text-2xl text-brand">{letter}</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {terms.map((t) => (
                 <article key={t.term} className="paper flex flex-col">
                   <div className="flex items-start justify-between gap-2">

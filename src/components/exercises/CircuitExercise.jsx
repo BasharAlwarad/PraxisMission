@@ -42,7 +42,7 @@ export default function CircuitExercise({ level, onDone }) {
   const allSeen = seen.size === flows.length
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_1fr]">
       <div className="paper p-2 sm:p-4">
         <svg viewBox="0 0 510 300" className="h-auto w-full" role="img" aria-label="Vollständiger Wirtschaftskreislauf mit fünf Sektoren">
           <defs>

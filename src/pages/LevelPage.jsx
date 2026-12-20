@@ -70,7 +70,7 @@ export default function LevelPage({ id }) {
         )}
       </header>
 
-      <div className="sticky top-[60px] z-20 -mx-4 mt-4 bg-creme/90 px-4 py-2 backdrop-blur sm:top-[68px] sm:mx-0 sm:px-0" role="tablist">
+      <div className="sticky top-(--header-h) z-20 -mx-4 mt-4 bg-creme/90 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0" role="tablist">
         <div className="grid grid-cols-3 gap-2 rounded-2xl bg-white p-1.5 ring-1 ring-brand/10">
           {tabs.map(({ key, label, icon: Icon }) => (
             <button
@@ -141,7 +141,7 @@ function LearnTab({ level, onNext }) {
             </button>
           </div>
           {cards && <p className="mb-3 text-sm text-brand">Tippe auf eine Karte, um sie umzudrehen.</p>}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {level.terms.map((t) => {
               const hidden = cards && !flipped.has(t.term)
               const Tag = cards ? 'button' : 'div'
@@ -189,7 +189,7 @@ function Recap() {
   return (
     <section>
       <h2 className="mb-3 text-xl font-bold">Wiederholung vor der Eröffnung</h2>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {LEVELS.filter((l) => l.terms.length).map((l) => (
           <a key={l.id} href={href(`/level/${l.id}`)} className="paper transition hover:-translate-y-0.5">
             <p className="text-xs font-bold tracking-wider text-brand uppercase">Level {l.id} · {l.topic}</p>
@@ -218,7 +218,7 @@ function ExamplesTab({ level, onNext }) {
         </div>
       )}
       {level.examples.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {level.examples.map((e) => (
             <div key={e.title} className="paper">
               <p className="font-head font-bold text-brand">{e.title}</p>
@@ -228,7 +228,7 @@ function ExamplesTab({ level, onNext }) {
         </div>
       )}
       {level.pyramid && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {level.pyramid.map((s) => (
             <div key={s.level} className="paper">
               <p className="font-head font-bold text-brand">
