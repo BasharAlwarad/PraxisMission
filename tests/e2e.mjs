@@ -60,6 +60,8 @@ async function newPage(viewport, init) {
   return page
 }
 const go = async (page, hash) => { if (page.url() === BASE + hash) await page.reload(); else await page.goto(BASE + hash); await page.waitForTimeout(150) }
+// Wartet bis zu 3 s, bis ein Element sichtbar ist (robust auf langsameren CI-Rechnern)
+const seen = (locator, timeout = 3000) => locator.first().waitFor({ state: 'visible', timeout }).then(() => true, () => false)
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 const state = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), KEY)
 const setState = async (page, s) => { await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [KEY, s]); await page.reload(); await page.waitForTimeout(150) }
@@ -132,7 +134,7 @@ async function playLevel(page, level, correct = true) {
   await go(page, `#/level/${level.id}`)
   await page.getByRole('tab', { name: 'Übung' }).click()
   for (const ex of level.exercises) await solveExercise(page, level, ex, correct)
-  return page.getByText(`Level ${level.id} geschafft!`).isVisible()
+  return seen(page.getByText(`Level ${level.id} geschafft!`))
 }
 
 async function answerQuiz(page, mode) {
@@ -157,25 +159,25 @@ const m = await newPage({ width: 390, height: 844 })
 await step('Startzustand', async () => {
   await go(m, '#/')
   await clearState(m)
-  check('Button „Mission starten“', await m.getByRole('link', { name: /Mission starten/ }).isVisible())
-  check('Fortschritt 0/8', await m.getByText('Level 0 / 8').isVisible())
+  check('Button „Mission starten“', await seen(m.getByRole('link', { name: /Mission starten/ })))
+  check('Fortschritt 0/8', await seen(m.getByText('Level 0 / 8')))
   await go(m, '#/level')
   check('Level 1 offen', (await m.locator('a[href="#/level/1"]').count()) === 1)
   check('Level 2–8 gesperrt', (await m.locator('a[href^="#/level/"]').count()) === 1)
   await go(m, '#/level/2')
-  check('Direktaufruf gesperrtes Level zeigt Sperrseite', await m.getByText('Level 2 ist noch gesperrt').isVisible())
+  check('Direktaufruf gesperrtes Level zeigt Sperrseite', await seen(m.getByText('Level 2 ist noch gesperrt')))
   await go(m, '#/level/99')
-  check('Unbekanntes Level → Hinweis', await m.getByText('Dieses Level gibt es nicht.').isVisible())
+  check('Unbekanntes Level → Hinweis', await seen(m.getByText('Dieses Level gibt es nicht.')))
   await go(m, '#/gibtsnicht')
-  check('Unbekannte Seite → Startseite', await m.getByText('Deine Mission').isVisible())
+  check('Unbekannte Seite → Startseite', await seen(m.getByText('Deine Mission')))
   await go(m, '#/zertifikat')
-  check('Zertifikat gesperrt (VORSCHAU)', await m.getByText('VORSCHAU').isVisible())
+  check('Zertifikat gesperrt (VORSCHAU)', await seen(m.getByText('VORSCHAU')))
   check('Drucken gesperrt', await m.getByRole('button', { name: /drucken/ }).isDisabled())
 })
 
 await step('Lernen-Tab', async () => {
   await go(m, '#/level/1')
-  check('Geschichte von Begüm', await m.getByText(LEVELS[0].story.text).isVisible())
+  check('Geschichte von Begüm', await seen(m.getByText(LEVELS[0].story.text)))
   check('Alle Fachbegriffe sichtbar', (await m.locator('.paper', { hasText: 'Beispiel:' }).count()) === LEVELS[0].terms.length)
   await m.getByRole('button', { name: 'Bedarf vorlesen' }).click()
   const spoken = await m.evaluate(() => window.__spoken)
@@ -183,11 +185,11 @@ await step('Lernen-Tab', async () => {
   await m.getByRole('button', { name: 'Lernkarten-Modus' }).click()
   check('Lernkarten verdecken Erklärung', !(await m.getByText(LEVELS[0].terms[0].def).isVisible()))
   await m.getByRole('button', { name: LEVELS[0].terms[0].term, exact: true }).click()
-  check('Karte umdrehen zeigt Erklärung', await m.getByText(LEVELS[0].terms[0].def).isVisible())
+  check('Karte umdrehen zeigt Erklärung', await seen(m.getByText(LEVELS[0].terms[0].def)))
   await m.getByRole('button', { name: /Weiter zu den Beispielen/ }).click()
-  check('Beispiele-Tab mit Merksatz', await m.getByText('Merksatz').isVisible())
+  check('Beispiele-Tab mit Merksatz', await seen(m.getByText('Merksatz')))
   await m.getByRole('button', { name: /Weiter zur Übung/ }).click()
-  check('Übung-Tab geöffnet', await m.getByText(LEVELS[0].exercises[0].title).isVisible())
+  check('Übung-Tab geöffnet', await seen(m.getByText(LEVELS[0].exercises[0].title)))
 })
 
 await step('Falsche Antworten', async () => {
@@ -196,7 +198,7 @@ await step('Falsche Antworten', async () => {
   const it = LEVELS[0].exercises[0].items[0]
   const card = m.locator('.paper', { hasText: it.text })
   await card.getByRole('button', { name: 'Nachfrage', exact: true }).click()
-  check('Falsche Zuordnung zeigt richtige Lösung', await card.getByText(`Nachfrage → richtig: ${it.answer}`).isVisible())
+  check('Falsche Zuordnung zeigt richtige Lösung', await seen(card.getByText(`Nachfrage → richtig: ${it.answer}`)))
   check('Weiter gesperrt bis alle zugeordnet', await m.getByRole('button', { name: 'Weiter', exact: true }).isDisabled())
 })
 
@@ -207,7 +209,7 @@ await step('Alle 8 Level durchspielen', async () => {
     const s = await state(m)
     check(`Level ${level.id} mit 3 Sternen gespeichert`, s?.levels?.[level.id]?.stars === 3, JSON.stringify(s?.levels?.[level.id]))
     const nextBtn = level.id < 8 ? m.getByRole('button', { name: `Weiter zu Level ${level.id + 1}` }) : m.getByRole('button', { name: 'Zum Abschlussquiz' })
-    check(`Level ${level.id} → nächster Schritt`, await nextBtn.isVisible())
+    check(`Level ${level.id} → nächster Schritt`, await seen(nextBtn))
   }
   await m.getByRole('button', { name: 'Zum Abschlussquiz' }).click()
   check('Nach Level 8 → Quiz', m.url().endsWith('#/quiz'))
@@ -215,7 +217,7 @@ await step('Alle 8 Level durchspielen', async () => {
 
 await step('Bestes Ergebnis bleibt erhalten', async () => {
   await playLevel(m, LEVELS[0], false)
-  check('Wiederholung mit Fehlern', await m.getByText('Level 1 geschafft!').isVisible())
+  check('Wiederholung mit Fehlern', await seen(m.getByText('Level 1 geschafft!')))
   check('3 Sterne bleiben gespeichert', (await state(m)).levels['1'].stars === 3)
 })
 
@@ -227,37 +229,37 @@ await step('Budget-Challenge', async () => {
   check('Pflicht-Gerät nicht abwählbar', (await m.getByRole('button', { name: /Therapieliege/ }).getAttribute('aria-pressed')) === 'true')
   for (const n of ['Trainingsgeräte', 'Möbel fürs Wartezimmer']) await m.getByRole('button', { name: new RegExp(n) }).click()
   check('Über Budget → Prüfen gesperrt', await m.getByRole('button', { name: 'Auswahl prüfen' }).isDisabled())
-  check('Warnung über Budget', await m.getByText('Du liegst über dem Budget!').isVisible())
+  check('Warnung über Budget', await seen(m.getByText('Du liegst über dem Budget!')))
   await m.getByRole('button', { name: /Neu starten/ }).click()
-  check('Neu starten → 3.000 € Pflicht', await m.getByText('3.000 €').first().isVisible())
+  check('Neu starten → 3.000 € Pflicht', await seen(m.getByText('3.000 €').first()))
   await m.getByRole('button', { name: /Massagepistole/ }).click()
   await m.getByRole('button', { name: 'Auswahl prüfen' }).click()
   const best = optimalBudget(ex)
-  check('Nicht optimal → zeigt beste Kombination', await m.getByText(`von maximal ${best.v} ★`).isVisible())
+  check('Nicht optimal → zeigt beste Kombination', await seen(m.getByText(`von maximal ${best.v} ★`)))
 })
 
 await step('Quiz nicht bestanden', async () => {
   await answerQuiz(m, 'wrong')
-  check('0 % angezeigt', await m.getByText('0 %', { exact: true }).isVisible())
-  check('„Noch nicht bestanden“', await m.getByText(/Noch nicht bestanden/).isVisible())
+  check('0 % angezeigt', await seen(m.getByText('0 %', { exact: true })))
+  check('„Noch nicht bestanden“', await seen(m.getByText(/Noch nicht bestanden/)))
   const repeat = await m.locator('a.chip').count()
   check('Alle Level zum Wiederholen verlinkt', repeat === LEVELS.length, `${repeat}`)
   const s = await state(m)
   check('Nicht bestanden gespeichert', s.quiz.passed === false && s.quiz.attempts === 1)
   await go(m, '#/zertifikat')
-  check('Zertifikat bleibt gesperrt', await m.getByText('VORSCHAU').isVisible())
+  check('Zertifikat bleibt gesperrt', await seen(m.getByText('VORSCHAU')))
 })
 
 await step('Quiz genau an der Grenze', async () => {
   await answerQuiz(m, 'pass')
   const need = Math.ceil((QUIZ.length * PASS_PERCENT) / 100)
   const pct = Math.round((need / QUIZ.length) * 100)
-  check(`${need}/${QUIZ.length} richtig = ${pct} % bestanden`, await m.getByText(/Bestanden! Die Praxis kann eröffnen/).isVisible())
+  check(`${need}/${QUIZ.length} richtig = ${pct} % bestanden`, await seen(m.getByText(/Bestanden! Die Praxis kann eröffnen/)))
 })
 
 await step('Antworten werden gemischt', async () => {
   const a = await answerQuiz(m, 'right')
-  check('100 %', await m.getByText('100 %', { exact: true }).isVisible())
+  check('100 %', await seen(m.getByText('100 %', { exact: true })))
   const b = await answerQuiz(m, 'right')
   const differ = a.filter((x, i) => x !== b[i]).length
   check('Reihenfolge ändert sich zwischen Versuchen', differ > 5, `${differ} von ${QUIZ.length} Fragen anders`)
@@ -273,25 +275,25 @@ await step('Zertifikat', async () => {
   check('Drucken ohne Namen gesperrt', await m.getByRole('button', { name: /drucken/ }).isDisabled())
   await m.getByLabel('Name für das Zertifikat').fill('Irem Test')
   check('Drucken mit Namen möglich', await m.getByRole('button', { name: /drucken/ }).isEnabled())
-  check('Name im Zertifikat', await m.locator('article').getByText('Irem Test').isVisible())
+  check('Name im Zertifikat', await seen(m.locator('article').getByText('Irem Test')))
   await m.reload()
   check('Name nach Neuladen gespeichert', (await m.getByLabel('Name für das Zertifikat').inputValue()) === 'Irem Test')
-  check('Datum eingetragen', await m.locator('article').getByText(/Datum: \d{2}\. \w+ \d{4}/).isVisible())
+  check('Datum eingetragen', await seen(m.locator('article').getByText(/Datum: \d{2}\. \w+ \d{4}/)))
   await go(m, '#/')
-  check('Begrüßung mit Vorname', await m.getByText('Hallo Irem!').isVisible())
+  check('Begrüßung mit Vorname', await seen(m.getByText('Hallo Irem!')))
   check('Praxis zeigt GEÖFFNET', (await m.locator('svg text', { hasText: 'GEÖFFNET' }).count()) === 1)
   await go(m, '#/zertifikat')
   await m.emulateMedia({ media: 'print' })
   const hidden = await m.evaluate(() => [...document.querySelectorAll('.no-print')].every((e) => getComputedStyle(e).display === 'none'))
   check('Druckansicht blendet Navigation aus', hidden)
-  check('Druckansicht zeigt Zertifikat', await m.locator('article').isVisible())
+  check('Druckansicht zeigt Zertifikat', await seen(m.locator('article')))
   await m.emulateMedia({ media: 'screen' })
 })
 
 await step('Erfolge', async () => {
   await go(m, '#/erfolge')
-  check('8/8 Level', await m.getByText('8/8').isVisible())
-  check('24/24 Sterne', await m.getByText('24/24').isVisible())
+  check('8/8 Level', await seen(m.getByText('8/8')))
+  check('24/24 Sterne', await seen(m.getByText('24/24')))
   const got = await m.locator('li.paper:not(.grayscale)').count()
   check('Alle 8 Abzeichen erreicht', got === 8, `${got}`)
 })
@@ -308,7 +310,7 @@ await step('Glossar', async () => {
   check('Filter Level 7 → 9 Eigenschaften', (await m.locator('article').count()) === 9)
   await m.getByRole('button', { name: 'Alle', exact: true }).click()
   await m.getByPlaceholder('Fachbegriff suchen …').fill('xyzxyz')
-  check('Keine Treffer → Hinweis', await m.getByText('Kein Begriff gefunden').isVisible())
+  check('Keine Treffer → Hinweis', await seen(m.getByText('Kein Begriff gefunden')))
   await m.getByPlaceholder('Fachbegriff suchen …').fill('Nichtlager')
   await m.locator('article a').first().click()
   check('Link führt zum Level', m.url().endsWith('#/level/7'))
@@ -325,20 +327,20 @@ await step('Präsentationsmodus & Zurücksetzen', async () => {
   check('Zurücksetzen löscht Fortschritt', Object.keys(s.levels).length === 0 && !s.quiz.passed && s.name === '')
   await m.getByLabel('Alle Level freischalten').check({ force: true })
   await go(m, '#/level/8')
-  check('Präsentationsmodus öffnet Level 8', await m.getByRole('tab', { name: 'Übung' }).isVisible())
+  check('Präsentationsmodus öffnet Level 8', await seen(m.getByRole('tab', { name: 'Übung' })))
   await go(m, '#/erfolge')
   await m.getByLabel('Alle Level freischalten').uncheck({ force: true })
   await go(m, '#/level/8')
-  check('Ausschalten sperrt wieder', await m.getByText('Level 8 ist noch gesperrt').isVisible())
+  check('Ausschalten sperrt wieder', await seen(m.getByText('Level 8 ist noch gesperrt')))
 })
 
 await step('Speicher-Robustheit', async () => {
   await m.evaluate((k) => localStorage.setItem(k, '{kaputt'), KEY)
   await m.reload()
   await go(m, '#/')
-  check('Kaputte Daten → App startet trotzdem', await m.getByText('Deine Mission').isVisible())
+  check('Kaputte Daten → App startet trotzdem', await seen(m.getByText('Deine Mission')))
   await setState(m, { levels: { 1: { completed: true, score: 6, max: 6, stars: 3 } } })
-  check('Alter/teilweiser Spielstand wird ergänzt', await m.getByText('Level 1 / 8').isVisible())
+  check('Alter/teilweiser Spielstand wird ergänzt', await seen(m.getByText('Level 1 / 8')))
   const blocked = await newPage({ width: 390, height: 844 }, () => {
     Storage.prototype.getItem = () => { throw new Error('blocked') }
     Storage.prototype.setItem = () => { throw new Error('blocked') }
@@ -346,17 +348,17 @@ await step('Speicher-Robustheit', async () => {
   await go(blocked, '#/level/1')
   await blocked.getByRole('tab', { name: 'Übung' }).click()
   await solveExercise(blocked, LEVELS[0], LEVELS[0].exercises[0])
-  check('Ohne localStorage spielbar', await blocked.getByText('Level 1 geschafft!').isVisible())
+  check('Ohne localStorage spielbar', await seen(blocked.getByText('Level 1 geschafft!')))
   await blocked.context().close()
 })
 
 await step('Navigation & Hash-Routing', async () => {
   await go(m, '#/')
-  check('Untere Navigation auf dem Smartphone', await m.locator('nav[aria-label="Hauptnavigation"]').last().isVisible())
+  check('Untere Navigation auf dem Smartphone', await seen(m.locator('nav[aria-label="Hauptnavigation"]').last()))
   check('Obere Navigation auf dem Smartphone versteckt', !(await m.locator('header nav').isVisible()))
   await m.locator('nav').last().getByRole('link', { name: 'Glossar' }).click()
   check('Untere Navigation → Glossar', m.url().endsWith('#/glossar'))
-  check('Aktiver Menüpunkt markiert', (await m.locator('nav').last().locator('[aria-current="page"]').textContent()).includes('Glossar'))
+  check('Aktiver Menüpunkt markiert', await seen(m.locator('nav').last().locator('[aria-current="page"]', { hasText: 'Glossar' })))
   await m.goBack()
   check('Zurück-Taste des Browsers funktioniert', m.url().endsWith('#/'))
 })
@@ -390,7 +392,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     const gap = await p.evaluate(() => document.querySelector('[role=tablist]').getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom)
     check('Sticky-Tabs direkt unter dem Header', gap >= -2 && gap <= 4, `Abstand ${gap.toFixed(1)}px`)
     const nav = width < 768 ? 'unten' : 'oben'
-    const topVisible = await p.locator('header nav').isVisible()
+    const topVisible = await seen(p.locator('header nav'))
     check(`Navigation ${nav}`, width < 768 ? !topVisible : topVisible)
     // Mindestgröße der Tipp-Flächen (Touch) bei Smartphones
     if (width <= 390) {
