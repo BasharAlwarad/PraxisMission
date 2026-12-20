@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "npm run test:content && npm run test:e2e",
+    "test:content": "node --test tests/content.test.mjs",
+    "test:e2e": "vite build && node tests/e2e.mjs"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.3.1",
@@ -20,6 +23,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.4"
   }

@@ -13,6 +13,21 @@ npm run build     # Produktions-Build nach dist/
 npm run preview   # Build lokal ansehen
 ```
 
+## Tests
+
+```bash
+npm test              # alles
+npm run test:content  # Inhalte & Logik (ohne Browser, Node Test Runner)
+npm run test:e2e      # Build + Browser-Test der kompletten App
+```
+
+- `tests/content.test.mjs` prüft alle Antwortschlüssel, Optionen, Erklärungen, das Glossar, die Quiz-Abdeckung aller Level, das Mischen der Antworten und unbenutzte Imports.
+- `tests/e2e.mjs` spielt die gebaute App im Browser durch: alle 8 Level, Fehlerantworten, Budget-Challenge, Quiz (nicht bestanden / genau 80 % / 100 %), Zertifikat inkl. Druckansicht, Glossar-Suche, Präsentationsmodus, Zurücksetzen, kaputten bzw. gesperrten `localStorage` und fünf Bildschirmbreiten (320–1440 px).
+
+Der Browser-Test nutzt den installierten Microsoft Edge (`playwright-core`, kein zusätzlicher Browser-Download). Mit `BROWSER_CHANNEL=chrome` läuft er in Google Chrome, mit `HEADED=1` sichtbar.
+
+## Veröffentlichen
+
 Der Ordner `dist/` kann auf jedem statischen Hosting liegen (z. B. GitHub Pages, Netlify). Direkt als Datei (`file://`) öffnen funktioniert nicht, weil Browser dort keine JavaScript-Module laden.
 
 ## Inhalte
