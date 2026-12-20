@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #8c4ab5;
+  --color-brand-dark: #45235f;
+  --color-p-lila: #e9ddf8;
+  --color-p-rosa: #f6c9de;
+  --color-p-blau: #cde5fa;
+  --color-p-gruen: #d5edda;
+  --color-p-gelb: #ffe6a7;
+  --color-creme: #fff9f2;
+  --color-gold: #c99a2e;
+
+  --font-logo: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-head: "Poppins", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+
+  --animate-pop: pop 0.35s ease-out;
+  --animate-fade-up: fade-up 0.4s ease-out both;
+
+  @keyframes pop {
+    0% { transform: scale(0.85); opacity: 0; }
+    70% { transform: scale(1.04); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  @keyframes fade-up {
+    from { transform: translateY(10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-creme font-body text-brand-dark antialiased;
+  }
+  h1, h2, h3, h4 { @apply font-head; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
+}
+
+@utility card { @apply rounded-3xl bg-white shadow-[0_2px_12px_rgba(69,35,95,0.08)] ring-1 ring-brand/10; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-head font-semibold transition active:scale-[0.98] disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+@utility btn-soft { @apply btn bg-p-lila text-brand-dark hover:bg-brand/20; }
+@utility btn-gold { @apply btn bg-p-gelb text-brand-dark ring-1 ring-gold/40 hover:bg-[#ffdb85]; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold; }
+@utility paper { @apply relative rounded-2xl bg-white p-4 shadow-[3px_4px_0_rgba(69,35,95,0.12)] ring-1 ring-brand/10; }
+
+/* Confetti */
+.confetti-piece {
+  position: fixed; top: -12px; width: 10px; height: 14px; border-radius: 2px;
+  animation: confetti-fall linear forwards; pointer-events: none; z-index: 60;
+}
+@keyframes confetti-fall {
+  to { transform: translateY(105vh) rotate(720deg); opacity: 0.8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .confetti-piece { display: none; }
+}
+
+@media print {
+  body { background: white; }
+  .no-print { display: none !important; }
+  .print-area { box-shadow: none !important; }
+  @page { size: A4 landscape; margin: 12mm; }
+}
