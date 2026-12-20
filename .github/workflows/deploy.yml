@@ -1,0 +1,40 @@
+name: Test & Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # zum Veröffentlichen auf dem Branch gh-pages
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      - name: Inhalts- und Logiktests
+        run: npm run test:content
+
+      - name: Browser-Test (Build + Chrome)
+        run: npm run test:e2e
+        env:
+          BROWSER_CHANNEL: chrome
+
+      - name: Auf GitHub Pages veröffentlichen
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: dist
+          branch: gh-pages

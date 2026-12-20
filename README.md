@@ -28,6 +28,10 @@ Der Browser-Test nutzt den installierten Microsoft Edge (`playwright-core`, kein
 
 ## Veröffentlichen
 
+**Live:** https://basharalwarad.github.io/PraxisMission/
+
+Jeder Push auf `main` startet `.github/workflows/deploy.yml`: Tests (Inhalte + Browser-Test in Chrome) → Build → Veröffentlichung auf dem Branch `gh-pages`. Schlägt ein Test fehl, wird nicht veröffentlicht.
+
 Der Ordner `dist/` kann auf jedem statischen Hosting liegen (z. B. GitHub Pages, Netlify). Direkt als Datei (`file://`) öffnen funktioniert nicht, weil Browser dort keine JavaScript-Module laden.
 
 ## Inhalte
