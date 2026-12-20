@@ -11,6 +11,15 @@ import { preview } from 'vite'
 import { LEVELS, allTerms } from '../src/data/levels.js'
 import { QUIZ, PASS_PERCENT } from '../src/data/quiz.js'
 
+// Unerwartete Abbrüche (z. B. Browser nicht gefunden) auch in GitHub Actions sichtbar machen
+for (const ev of ['uncaughtException', 'unhandledRejection']) {
+  process.on(ev, (err) => {
+    console.error(err)
+    if (process.env.GITHUB_ACTIONS) console.log(`::error title=E2E abgebrochen::${String(err?.message || err).split('\n')[0]}`)
+    process.exit(1)
+  })
+}
+
 const server = await preview({ preview: { port: 4173, strictPort: false, open: false }, logLevel: 'silent' })
 const BASE = server.resolvedUrls.local[0]
 const KEY = 'praxismission:v1'
@@ -401,4 +410,9 @@ const failed = results.filter((r) => !r.ok)
 for (const r of results) console.log(`${r.ok ? 'OK  ' : 'FAIL'} ${r.name}${r.extra ? `  [${r.extra}]` : ''}`)
 console.log(`\n${results.length - failed.length}/${results.length} Prüfungen bestanden`)
 console.log(browserErrors.length ? `Browser-Fehler:\n${[...new Set(browserErrors)].join('\n')}` : 'Keine Browser-Fehler')
+// In GitHub Actions erscheinen Fehler als Anmerkungen direkt am Workflow-Lauf
+if (process.env.GITHUB_ACTIONS) {
+  for (const r of failed) console.log(`::error title=E2E fehlgeschlagen::${r.name}${r.extra ? ` [${r.extra}]` : ''}`)
+  for (const e of new Set(browserErrors)) console.log(`::warning title=Browser-Fehler::${e}`)
+}
 process.exit(failed.length ? 1 : 0)
